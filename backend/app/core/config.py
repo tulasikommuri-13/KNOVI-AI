@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
@@ -54,7 +54,7 @@ class Settings(BaseSettings):
 
     # Embeddings & RAG
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
-    EMBEDDING_AUTO_DOWNLOAD: bool = True
+    EMBEDDING_AUTO_DOWNLOAD: bool = False
     RAG_TOP_K: int = 6
     RAG_MIN_SIMILARITY: float = 0.15
 
@@ -136,3 +136,4 @@ class Settings(BaseSettings):
 @lru_cache()
 def get_settings() -> Settings:
     return Settings()
+
