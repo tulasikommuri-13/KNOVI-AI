@@ -1,0 +1,53 @@
+# ==============================================================================
+# KNOVI-AI Backend Dependencies (No Docker required; Python 3.11+)
+# ==============================================================================
+
+# Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+python-multipart>=0.0.12
+aiofiles>=24.1.0
+httpx>=0.27.0
+
+# Authentication & Security
+PyJWT>=2.9.0
+bcrypt>=4.2.0
+email-validator>=2.2.0
+slowapi>=0.1.9
+
+# Database (MongoDB Atlas)
+motor>=3.6.0
+pymongo>=4.9.0
+
+# Background Tasks & Caching (Managed Redis)
+redis>=5.1.0
+celery>=5.4.0
+
+# Document Processing
+pymupdf>=1.24.10
+pypdf>=5.0.0
+python-docx>=1.1.2
+python-pptx>=1.0.2
+Pillow>=10.4.0
+pytesseract>=0.3.13
+
+# AI, NLP & Vector Search
+numpy>=1.26.4,<3.0.0
+scikit-learn>=1.5.2
+faiss-cpu>=1.8.0
+groq>=0.11.0
+sentence-transformers>=3.1.0
+
+# Audio Synthesis (optional online neural TTS with browser fallback)
+edge-tts>=6.1.12
+
+# Monitoring & Observability
+prometheus-client>=0.21.0
+langfuse>=2.50.0
+
+# Testing & Load Testing
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+locust>=2.31.0

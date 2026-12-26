@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-main: #0c0f14;
+  --bg-card: #131822;
+  --bg-secondary: #19202d;
+  --text-primary: #f5f2eb;
+  --text-secondary: #a6adb8;
+  --border-subtle: rgba(245, 242, 235, 0.11);
+  --accent-gold: #d4b475;
+  --accent-teal: #58b6b2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0c0f14;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 242, 235, 0.16);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 180, 117, 0.45);
+}
+
+@layer components {
+  .knovi-card {
+    background-color: #131822;
+    border: 1px solid rgba(245, 242, 235, 0.11);
+    @apply rounded-xl shadow-panel;
+  }
+  .knovi-subpanel {
+    background-color: #19202d;
+    border: 1px solid rgba(245, 242, 235, 0.11);
+    @apply rounded-lg;
+  }
+  .knovi-input {
+    background-color: #0e131b;
+    border: 1px solid rgba(245, 242, 235, 0.14);
+    color: #f5f2eb;
+    @apply rounded-lg px-3.5 py-2.5 text-sm placeholder:text-[#A6ADB8]/60 focus:outline-none focus:border-[#D4B475]/70 transition-colors;
+  }
+  .knovi-btn-save {
+    background-color: #20a48c;
+    color: #071210;
+    @apply font-semibold rounded-lg px-4 py-2 text-sm hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .knovi-btn-gold {
+    background-color: #d4b475;
+    color: #0c0f14;
+    @apply font-semibold rounded-lg px-4 py-2 text-sm hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .knovi-btn-danger {
+    background-color: #c94a4a;
+    color: #f5f2eb;
+    @apply font-medium rounded-lg px-3.5 py-2 text-sm hover:brightness-110 transition-all disabled:opacity-50;
+  }
+  .knovi-btn-merge {
+    background-color: #232a36;
+    border: 1px solid rgba(212, 180, 117, 0.55);
+    color: #f5f2eb;
+    @apply font-medium rounded-lg px-3.5 py-2 text-sm hover:bg-[#2c3443] transition-all disabled:opacity-50;
+  }
+  .knovi-btn-ghost {
+    background-color: transparent;
+    border: 1px solid rgba(245, 242, 235, 0.14);
+    color: #f5f2eb;
+    @apply font-medium rounded-lg px-3.5 py-2 text-sm hover:bg-[#19202D] transition-all disabled:opacity-50;
+  }
+}
+
+/* React Flow dark styling overrides */
+.react-flow__controls button {
+  background-color: #131822 !important;
+  color: #f5f2eb !important;
+  border-color: rgba(245, 242, 235, 0.14) !important;
+}
+.react-flow__controls button:hover {
+  background-color: #19202d !important;
+  color: #d4b475 !important;
+}
+.react-flow__attribution {
+  display: none !important;
+}
