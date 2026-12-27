@@ -1,5 +1,7 @@
+
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -298,23 +300,48 @@ async def extract_and_persist_graph_data(
     now = datetime.now(timezone.utc).isoformat()
     provider = "local_nlp_fallback"
 
-    # Cap Groq calls per document to protect free-tier rate limits; still run local NLP on all chunks
+    # Cap Groq calls per document to protect free-tier rate limits.
     groq_chunk_limit = 8
+    groq_concurrency = 3
+
     all_raw_ents: List[Dict[str, Any]] = []
     all_raw_rels: List[Dict[str, Any]] = []
 
+    async def extract_with_limit(
+        chunk: Dict[str, Any],
+        semaphore: asyncio.Semaphore,
+    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], bool]:
+        async with semaphore:
+            return await _groq_extract_from_chunk(chunk, user_id)
+
+    groq_chunks = chunks[:groq_chunk_limit] if llm_client.configured else []
+    semaphore = asyncio.Semaphore(groq_concurrency)
+
+    groq_results = await asyncio.gather(
+        *[
+            extract_with_limit(chunk, semaphore)
+            for chunk in groq_chunks
+        ],
+        return_exceptions=True,
+    )
+
     for idx, chunk in enumerate(chunks):
-        used_groq = False
-        if llm_client.configured and idx < groq_chunk_limit:
-            ents, rels, used_groq = await _groq_extract_from_chunk(chunk, user_id)
-            if used_groq:
-                provider = f"groq/{llm_client.model}"
-                all_raw_ents.extend(ents)
-                all_raw_rels.extend(rels)
-        if not used_groq:
+        if idx < len(groq_results):
+            result = groq_results[idx]
+            if isinstance(result, Exception):
+                logger.warning("Groq extraction failed for chunk %s: %s", idx, result)
+                ents, rels = _local_extract_from_chunk(chunk)
+            else:
+                ents, rels, used_groq = result
+                if used_groq:
+                    provider = f"groq/{llm_client.model}"
+                else:
+                    ents, rels = _local_extract_from_chunk(chunk)
+        else:
             ents, rels = _local_extract_from_chunk(chunk)
-            all_raw_ents.extend(ents)
-            all_raw_rels.extend(rels)
+
+        all_raw_ents.extend(ents)
+        all_raw_rels.extend(rels)
 
     # Deduplicate entities across chunks AND existing user entities
     entity_map: Dict[str, Dict[str, Any]] = {}

@@ -63,8 +63,8 @@ def test_health_and_metrics(client: TestClient):
     assert body["llm"]["configured"] is False
 
     m = client.get("/metrics")
-    assert m.status_code == 200
-    assert "knovi_http_requests_total" in m.text
+    assert m.status_code == 401
+    assert m.headers.get("www-authenticate") == "Basic"
 
 
 def test_auth_flow_and_protection(client: TestClient):
