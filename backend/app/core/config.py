@@ -72,8 +72,10 @@ class Settings(BaseSettings):
     RATE_LIMIT_AUTH: str = "30/minute"
     RATE_LIMIT_AI: str = "30/minute"
 
-    # Monitoring
+        # Monitoring
     PROMETHEUS_ENABLED: bool = True
+    METRICS_USERNAME: str = ""
+    METRICS_PASSWORD: str = ""
     LANGFUSE_PUBLIC_KEY: str = ""
     LANGFUSE_SECRET_KEY: str = ""
     LANGFUSE_HOST: str = "https://cloud.langfuse.com"
