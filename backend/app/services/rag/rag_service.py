@@ -1,11 +1,20 @@
 from __future__ import annotations
 
 import re
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from app.core.config import get_settings
+from app.core.monitoring import (
+    RAG_RETRIEVAL_DURATION,
+    RAG_RETRIEVED_CHUNKS,
+    RAG_RETRIEVAL_SIMILARITY,
+    RAG_CITATION_COUNT,
+    RAG_QUESTIONS_TOTAL,
+    RAG_RESPONSE_DURATION,
+)
 from app.services.embeddings.vector_store import vector_store
 from app.services.llm_client import llm_client
 
@@ -55,6 +64,7 @@ async def answer_rag_question(
     top_k: int = 6,
 ) -> Dict[str, Any]:
     """Execute full RAG pipeline with strict citation grounding and persistence."""
+    request_start = time.perf_counter()
     settings = get_settings()
     now = datetime.now(timezone.utc).isoformat()
 
@@ -99,6 +109,7 @@ async def answer_rag_question(
         min_sim = 0.06
     else:
         min_sim = settings.RAG_MIN_SIMILARITY if not llm_client.configured else settings.RAG_MIN_SIMILARITY * 0.7
+    retrieval_start = time.perf_counter()
     hits = await vector_store.search(
         user_id=user_id,
         query=question,
@@ -106,6 +117,15 @@ async def answer_rag_question(
         document_ids=document_ids,
         min_score=min_sim,
     )
+
+    RAG_RETRIEVAL_DURATION.observe(
+        time.perf_counter() - retrieval_start
+    )
+
+    RAG_RETRIEVED_CHUNKS.observe(len(hits))
+
+    for hit in hits:
+        RAG_RETRIEVAL_SIMILARITY.observe(float(hit["score"]))
 
     # Build verified citations only from real persisted documents
     citations: List[Dict[str, Any]] = []
@@ -126,6 +146,8 @@ async def answer_rag_question(
                 "score": h["score"],
             }
         )
+
+    RAG_CITATION_COUNT.observe(len(citations))
 
     provider = "insufficient_context"
     sufficient = len(citations) > 0
@@ -220,6 +242,14 @@ async def answer_rag_question(
             "metadata": {"conversation_id": conversation_id, "citations": len(citations), "provider": provider},
             "created_at": resp_time,
         }
+    )
+
+    RAG_QUESTIONS_TOTAL.labels(
+        outcome="context_available" if sufficient else "insufficient_context"
+    ).inc()
+
+    RAG_RESPONSE_DURATION.observe(
+        time.perf_counter() - request_start
     )
 
     assistant_msg.pop("_id", None)

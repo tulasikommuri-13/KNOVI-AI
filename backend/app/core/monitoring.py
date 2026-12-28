@@ -54,6 +54,45 @@ AI_TOKENS_TOTAL = Counter(
 )
 
 
+RAG_RETRIEVAL_DURATION = Histogram(
+    "knovi_rag_retrieval_duration_seconds",
+    "RAG vector retrieval duration in seconds",
+)
+
+RAG_RETRIEVED_CHUNKS = Histogram(
+    "knovi_rag_retrieved_chunks",
+    "Number of retrieved chunks per RAG question",
+    buckets=(0, 1, 2, 3, 4, 6, 8, 10, 20),
+)
+
+RAG_RETRIEVAL_SIMILARITY = Histogram(
+    "knovi_rag_retrieval_similarity",
+    "Similarity scores of retrieved RAG passages",
+    buckets=(0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 0.9, 1.0),
+)
+
+RAG_CITATION_COUNT = Histogram(
+    "knovi_rag_citation_count",
+    "Number of supporting citations per RAG response",
+    buckets=(0, 1, 2, 3, 4, 6, 8, 10, 20),
+)
+
+RAG_QUESTIONS_TOTAL = Counter(
+    "knovi_rag_questions_total",
+    "Completed RAG questions by context availability",
+    ["outcome"],
+)
+
+RAG_QUESTIONS_TOTAL.labels(outcome="context_available")
+RAG_QUESTIONS_TOTAL.labels(outcome="insufficient_context")
+
+RAG_RESPONSE_DURATION = Histogram(
+    "knovi_rag_response_duration_seconds",
+    "End-to-end RAG response duration in seconds",
+)
+
+
+
 class PrometheusMiddleware(BaseHTTPMiddleware):
     """Collect request metrics for Prometheus without breaking routes."""
 
